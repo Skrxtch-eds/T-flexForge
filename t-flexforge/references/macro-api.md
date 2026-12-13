@@ -25,7 +25,7 @@
 | Геометрия | `Extrusion(Document)`, `BoundedExtrusion(Document)`, `BooleanOperation(Document)` и `FirstOperands`, `SecondOperands`, `Function`, `FunctionType.Unite/Subtract/Intersect`. Подтверди подбор генератора, направление и состав фактических операндов. |
 | Массив и разбиение граней | `LinearArrayOperation.Direction1Type`, `Direction1Number`, `Direction1Step`. `Imprint(Document)`, `TargetFaces`, `ToolFaces` для разбиения. |
 | Состав тел | `Document.Bodies`, `BodyPart.Active`, `TopOperation`, `BodyPart.Name`, `Operation.Geometry.Solid`. Смотри [сценарии подсчёта](single-body.md). |
-| Материалы и вид | `Operation.FindBodyOwner(bool)`, `Operation.Material`, `Material(Document, string)` для материала библиотеки. `MaterialOperation(Document)`, `AddFace(...)`, `GetFaceMaterial(...)` для наложения. Проверь локальный setter цвета отдельно. `View3D.DrawStyle.Style.Hires` для выбранного режима. |
+| Материалы и вид | `Operation.FindBodyOwner(bool)`, `Operation.Material`, `Material(Document, string)` для материала библиотеки. `MaterialOperation(Document)` создаёт операцию наложения. `AddFace(...)` добавляет грань, `GetFaceMaterial(...)` возвращает `Material`. Изучение публичного API учебной сборки 18.0.56.0 не подтвердило метод записи материала для этой грани или группы. Унаследованные `Operation.Material` и `Operation.CoatingMaterial` относятся к свойствам тела. Для автоматической раскраски отдельно подтверди способ назначения в самой операции наложения и способ задания её локального цвета. `View3D.DrawStyle.Style.Hires` для выбранного режима. |
 
 Таблица фиксирует наличие членов в документации. Проверь типы и последовательность вызовов для конкретного макроса. Для отличающейся редакции обнови сведения по установленным файлам.
 
