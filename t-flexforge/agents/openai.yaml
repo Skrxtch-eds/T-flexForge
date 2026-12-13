@@ -1,0 +1,4 @@
+interface:
+  display_name: "T-flexForge"
+  short_description: "Макросы C# для 3D-моделей в T-FLEX CAD 18"
+  default_prompt: "Используй $t-flexforge, чтобы написать макрос C# для T-FLEX CAD 18 по приложенному чертежу."
