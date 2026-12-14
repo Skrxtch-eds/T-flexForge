@@ -53,9 +53,17 @@ Copy-Item -LiteralPath $skillSource -Destination $skillDirectory -Recurse
 
 Перед выдачей макроса сверяйте выбранный путь построения с [разбором известных сбоев](t-flexforge/references/runtime-failures.md). В нём описаны проверки, которые помогают обнаружить пустой профиль, выталкивание без твёрдого тела, лишние тела после массива, расхождения габаритов и сбои оформления.
 
+Перед выдачей макроса [префлайт](t-flexforge/scripts/Test-TFlexMacro.ps1) проверяет исходник и компилирует его с DLL целевой установки без запуска T-FLEX CAD. Запустите из корня CAD-проекта в PowerShell 7, подставив реальные пути.
+
+```powershell
+& 'C:\path\to\t-flexforge\scripts\Test-TFlexMacro.ps1' -MacroPath '.\PartMacros\Part_TFlex18.cs' -ProgramDirectory 'C:\Program Files\T-FLEX CAD Учебная Версия 18\Program'
+```
+
+Проверка отмечает явные создания профилей, плоскостей и узлов. Их необходимость и ассоциативность проверяются по исходнику и [сценариям моделирования](t-flexforge/references/validation.md). Компиляция во встроенном редакторе и построение модели проверяются отдельно.
+
 ## Структура
 
 - [`t-flexforge/SKILL.md`](t-flexforge/SKILL.md) — обязательные правила и маршруты для создания, правки и аудита макросов.
 - [`t-flexforge/references/`](t-flexforge/references/) — разбор чертежа, построение профилей, API, материалы, размещение и контроль результата.
-- [`t-flexforge/scripts/`](t-flexforge/scripts/) — поиск членов API по локальной документации.
+- [`t-flexforge/scripts/`](t-flexforge/scripts/) — поиск членов API по локальной документации и префлайт C#.
 - [`t-flexforge/agents/openai.yaml`](t-flexforge/agents/openai.yaml) — имя, описание и пример запроса для интерфейса Codex.
