@@ -24,7 +24,8 @@
 | Профиль как вход операции | Сверь способ передать профиль или ассоциативный нативный контур рабочей операции. Если API принимает геометрический контейнер, проверь, сохраняет ли он зависимость от исходного профиля. Не подменяй связь набором вручную скопированных координат. |
 | Точки и концы отрезков | Не вызывай `Constraint.CreateFixed` для отдельных точек и узлов, а для отрезков — с `ConstraintPointType.Start` или `End`. Проверь и обёртки над вызовом. Для нужной привязки применяй подтверждённые размерные или геометрические зависимости. |
 | Геометрия | `Extrusion(Document)`, `BoundedExtrusion(Document)`, `BooleanOperation(Document)` и `FirstOperands`, `SecondOperands`, `Function`, `FunctionType.Unite/Subtract/Intersect`. Подтверди подбор генератора, направление и состав фактических операндов. |
-| Массив и разбиение граней | `LinearArrayOperation.Direction1Type`, `Direction1Number`, `Direction1Step`. `Imprint(Document)`, `TargetFaces`, `ToolFaces` для разбиения. |
+| Массив | `LinearArrayOperation.Direction1Type`, `Direction1Number`, `Direction1Step`. |
+| Разделение граней | `Imprint(Document)`, `Method`, `TargetFaces.Add(ModelFace)`, `ToolOperation`, `ToolFaces.Add(ModelTopol)`, `Direction`, `DirectionReverse`. Смотри порядок и типы ниже. |
 | Симметрия операций | Для зависимой зеркальной копии операции используй `SymmetryOperation2(Document, CopyBaseOperation2.Type.Operations)`. Подтверди выбор опоры, исходных операций и режим `CopyMode`. Для зеркальной копии проверь вариант `CopyBaseOperation2.Mode.Copy` и посчитай тела после перестроения. |
 | Состав тел | `Document.Bodies`, `BodyPart.Active`, `TopOperation`, `BodyPart.Name`, `Operation.Geometry.Solid`. Смотри [сценарии подсчёта](single-body.md). |
 | Материалы и вид | `Operation.FindBodyOwner(bool)`, `Operation.Material`, `Material(Document, string)` для материала библиотеки. `MaterialOperation(Document)` создаёт операцию наложения. `AddFace(...)` добавляет грань, `GetFaceMaterial(...)` возвращает `Material`. Изучение публичного API учебной сборки 18.0.56.0 не подтвердило метод записи материала для этой грани или группы. Унаследованные `Operation.Material` и `Operation.CoatingMaterial` относятся к свойствам тела. Для автоматической раскраски отдельно подтверди способ назначения в самой операции наложения и способ задания её локального цвета. `View3D.DrawStyle.Style.Hires` для выбранного режима. |
@@ -40,6 +41,20 @@
 Для скругления и фаски **в контуре** явно построй зависимые 2D-опоры и узлы по [схеме моделирования](modeling-plan.md#построить-скругление-и-фаску-в-контуре). В XML учебной версии 18.0.56.0 доступны `CircleConstruction.SetTangentToTwoLines`, `LineConstruction.SetParallel`, `SetParallelThroughNode` и конструкторы `IntersectionNode` и `SegmentOutline`. Сверь перегрузки, выбор стороны и способ создания линии изображения, которая сохраняет связь с опорами. 3D-классы, название команды и клавиатурное сокращение не подтверждают вызов 2D-инструмента из C#. Если прямой вызов не позволяет использовать подготовленные опоры, используй подтверждённые штатные ассоциативные 2D-построения. Если подходящий путь не подтверждён, отметь, какая зависимость или операция осталась невыполненной.
 
 Справка T-FLEX CAD 18 описывает [профиль по линиям изображения](https://www.tflexcad.ru/help/cad/18/3dprofileby2delements.htm), [скругление по двум элементам](https://www.tflexcad.ru/help/cad/18/skfillet.htm), [фаску по линиям изображения](https://www.tflexcad.ru/help/cad/18/fe.htm) и [ограничения в эскизе](https://www.tflexcad.ru/help/cad/18/primer_ogranichenia.htm).
+
+### Разделить грань операцией Imprint
+
+В установленной сборке 18.0.56.0 подтверждены класс `TFlex.Model.Model3D.Imprint`, конструктор с `Document` и следующие члены.
+
+| Задача | API |
+|---|---|
+| Ограничить обработку нужной гранью | Получи актуальную `ModelFace` после перестроения последней операции над формой. Для выбора конкретной грани используй `TargetFaces.Add(ModelFace)`. Вариант выбора всей операции через `TargetOperation` применяй, только если действительно нужны все её грани. |
+| Задать разделитель | `ToolOperation` принимает `Operation`. `SketchProfile` наследует `Profile`, поэтому напрямую в `ToolOperation` не передаётся. Для топологии доступен `ToolFaces.Add(ModelTopol)`, например с подтверждённым `ModelEdge`. Если разделитель задан эскизным профилем, после перестроения проверь рёбра его `Geometry.WireContour` и пригодность полученных `ModelEdge` для выбранного метода. Добавляй только рёбра нужного контура. Поддержку конкретного разделителя проверяй по результату перестроения. |
+| Выбрать метод | `Imprint.ImprintMethod.ProjectionByNormal` для однозначной проекции на целевую грань. `ProjectionByDirection` для проекции в определённом направлении. `Intersection` использует линию пересечения поверхностей, когда она совпадает с заданной границей. |
+| Задать направление проекции | `Direction` принимает `ModelDirection`. Используй подходящую существующую ссылку. `DirectionReverse` меняет знак. Для плоского профиля проверь направление по его нормали. |
+| Получить результат | Обнови модель и проверь, что на том же твёрдом теле появились отдельные грани с ожидаемым общим ребром. Получи актуальные ссылки на эти грани для `MaterialOperation.AddFace(ModelFace)`. |
+
+Разделение выполняй после сложения и операций, способных стереть шов, и до создания групп материалов. Проверяй состав входов и результат в целевой редакции. [Справка по операции «Разделение граней»](https://www.tflexcad.ru/help/cad/18/3zs.htm) · [Методы разделения граней](https://www.tflexcad.ru/help/cad/18/cutfacemethod.htm)
 
 ### Создать покрытие в документе
 
